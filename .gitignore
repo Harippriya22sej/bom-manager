@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+# BOM files are confidential - keep them out of git
+*.xlsx
+*.xls
+!tests/fixtures/*.xlsx
