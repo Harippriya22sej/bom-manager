@@ -1,5 +1,7 @@
 "use client";
+import Image from "next/image";
 import { useState } from "react";
+import sunkeyLogo from "../../sunkey-logo.png";
 
 export default function Login() {
   const [pw, setPw] = useState("");
@@ -22,8 +24,9 @@ export default function Login() {
   }
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <form onSubmit={submit} className="card p-6 w-full max-w-sm flex flex-col gap-3">
-        <h1 className="text-lg font-semibold">BOM Manager</h1>
+      <form onSubmit={submit} className="card p-6 w-full max-w-sm flex flex-col gap-4">
+        <Image className="w-full max-w-52 h-auto self-center mb-2" src={sunkeyLogo} alt="Sunkey Design Systems" priority />
+        <h1 className="text-lg font-semibold">Sign in</h1>
         <label className="flex flex-col gap-1">
           <span className="muted">Password</span>
           <input className="input" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />

@@ -119,11 +119,9 @@ export default function BomsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 max-w-6xl">
-      <h1 className="text-xl font-semibold">BOMs</h1>
-
+    <div className="page-stack max-w-6xl">
       <div
-        className="card p-8 text-center cursor-pointer"
+        className="card dropzone p-8 text-center cursor-pointer"
         style={{ borderStyle: "dashed", borderColor: drag ? "var(--accent)" : undefined }}
         onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
@@ -222,7 +220,12 @@ export default function BomsPage() {
       )}
 
       <section>
-        <h2 className="font-semibold text-base mb-2">Imported BOMs</h2>
+        <div className="section-heading">
+          <div>
+            <h2>Your BOMs</h2>
+            <p className="muted mt-1">Imported assemblies and their line-item summaries.</p>
+          </div>
+        </div>
         {error && <div className="badge badge-bad mb-2">{error}</div>}
         <div className="card overflow-auto">
           <table className="dt">
