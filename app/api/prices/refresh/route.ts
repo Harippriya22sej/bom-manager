@@ -28,7 +28,7 @@ export const POST = handle(async (req: Request) => {
   const keys = (b?.partKeys ?? []).filter((k) => k && !k.startsWith("NOMPN:")).slice(0, 5);
   if (!keys.length) return fail("No part numbers to look up");
   if (!digikeyConfigured() && !mouserConfigured()) {
-    return fail("Neither DIGIKEY_* nor MOUSER_API_KEY is configured on the server.", 400);
+    return fail("No distributor API credentials are configured on the server.", 400);
   }
   const cached = await query<{ source: string; part_key: string; fetched_at: Date }>(
     `SELECT source, part_key, fetched_at FROM part_cache WHERE part_key = ANY($1) AND status IN ('ok','not_found')`,

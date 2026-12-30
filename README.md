@@ -1,7 +1,7 @@
 # BOM Manager
 
 Import many BOMs (Altium-style Excel/CSV), see where a part is used and how many, produce a full
-part-by-BOM report, and cost builds with live DigiKey and Mouser stock and price breaks.
+part-by-BOM report, and cost builds with live DigiKey, Mouser, and TME stock and price breaks.
 
 Stack: Next.js 15 (App Router, TypeScript) · Postgres (Neon) · Tailwind · exceljs · `pg`.
 
@@ -12,7 +12,7 @@ Stack: Next.js 15 (App Router, TypeScript) · Postgres (Neon) · Tailwind · exc
 | **BOMs** | Drop any number of `.xlsx` / `.csv` files. Header row and columns are auto-detected and can be corrected before import. Re-importing a BOM with the same name replaces it (you confirm). |
 | **Part search** | Type a part number (or part of one). Tick BOMs individually or **Select all**. Shows qty per BOM, designators and a total. Export to Excel. |
 | **Full report** | Every part across the selected BOMs: description, qty in each BOM (– = unused), total. Sort, filter, export to Excel. |
-| **Costing** | Enter how many of each board you will build (+ overage %). Fetches DigiKey/Mouser stock and price breaks, applies MOQ / pack multiples / "buy up to the next price break if cheaper", picks the best in-stock source, totals in USD or INR. |
+| **Costing** | Enter how many of each board you will build (+ overage %). Fetches DigiKey/Mouser/TME stock and price breaks, applies MOQ / pack multiples / "buy up to the next price break if cheaper", picks the best in-stock source, totals in USD or INR. |
 | **Settings** | Shows which keys/passwords are configured. |
 
 Part identity = manufacturer part number (trimmed, upper-cased). Lines with no part number are kept,
@@ -42,12 +42,13 @@ Any Postgres works locally (`postgres://user:pass@localhost:5432/bom`).
    - `AUTH_SECRET` – random string, e.g. `openssl rand -hex 32`
    - `DIGIKEY_CLIENT_ID`, `DIGIKEY_CLIENT_SECRET` – from https://developer.digikey.com (Product Information v4 API; create an app with the *client credentials* grant)
    - `MOUSER_API_KEY` – from your Mouser account (Search API)
+   - `TME_API_TOKEN`, `TME_APP_SECRET` – from your TME Developer account
 5. Deploy. Tables are created by `npm run build` (`scripts/migrate.mjs`, idempotent).
    Preview deployments use the same database unless you scope `DATABASE_URL` per environment.
 
 ## Things to know
 
-- **DigiKey / Mouser code is tested only against mocked responses.** It follows the published
+- **DigiKey / Mouser / TME code is tested only against mocked responses.** It follows the published
   v4 / Search API formats, but it has never talked to the real services. Expect to tweak field names if
   an API differs; the mapping is in `lib/digikey.ts` and `lib/mouser.ts`. Without keys, every other
   feature works and the costing page tells you prices are unavailable.

@@ -41,3 +41,23 @@ CREATE TABLE IF NOT EXISTS part_cache (
   fetched_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (source, part_key)
 );
+
+CREATE TABLE IF NOT EXISTS price_boms (
+  id          SERIAL PRIMARY KEY,
+  name        TEXT NOT NULL,
+  source_file TEXT,
+  currency    TEXT NOT NULL DEFAULT 'USD',
+  imported_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS price_boms_name_uq ON price_boms (lower(name));
+
+CREATE TABLE IF NOT EXISTS price_bom_items (
+  id           SERIAL PRIMARY KEY,
+  price_bom_id INTEGER NOT NULL REFERENCES price_boms(id) ON DELETE CASCADE,
+  part_key     TEXT NOT NULL,
+  raw_mpn      TEXT NOT NULL,
+  unit_price   DOUBLE PRECISION NOT NULL,
+  UNIQUE (price_bom_id, part_key)
+);
+CREATE INDEX IF NOT EXISTS price_bom_items_bom_idx ON price_bom_items (price_bom_id);
+CREATE INDEX IF NOT EXISTS price_bom_items_part_idx ON price_bom_items (part_key);

@@ -1,5 +1,6 @@
-// Server-side spreadsheet reading (exceljs). Returns plain string grids.
+// Server-side spreadsheet reading (exceljs + xlsx for .xls). Returns plain string grids.
 import ExcelJS from "exceljs";
+import * as XLSX from "xlsx";
 
 function cellToString(v: ExcelJS.CellValue): string {
   if (v === null || v === undefined) return "";
@@ -27,6 +28,18 @@ export async function readSheet(
   fileName: string,
   sheet = 0
 ): Promise<SheetGrid> {
+  if (/\.xls$/i.test(fileName)) {
+    const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+    const wb = XLSX.read(buf, { type: "buffer" });
+    const sheetNames = wb.SheetNames;
+    const idx = Math.min(Math.max(sheet, 0), Math.max(0, sheetNames.length - 1));
+    const ws = sheetNames[idx] ? wb.Sheets[sheetNames[idx]] : undefined;
+    const rawRows = ws ? XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "" }) : [];
+    const rows = rawRows.map((r) =>
+      Array.isArray(r) ? r.map((c) => String(c ?? "").trim()) : []
+    );
+    return { sheetNames, sheet: idx, rows };
+  }
   const wb = new ExcelJS.Workbook();
   if (/\.csv$/i.test(fileName)) {
     const { Readable } = await import("node:stream");
